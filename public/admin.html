@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Médico - Hospital San Lucas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #1a73e8;
+      --primary-dark: #0d47a1;
+      --secondary-color: #4fc3f7;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-color: #f8f9fa;
+      --accent-color: #e3f2fd;
+      --text-color: #333;
+      --border-radius: 12px;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: var(--text-color);
+    }
+    
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+    
+    .navbar-brand i {
+      margin-right: 10px;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      background: white;
+      min-height: calc(100vh - 56px);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+      padding: 0;
+    }
+    
+    .sidebar-sticky {
+      position: sticky;
+      top: 0;
+      padding-top: 20px;
+    }
+    
+    .sidebar .nav-link {
+      color: #555;
+      padding: 12px 20px;
+      margin: 5px 15px;
+      border-radius: 8px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+    }
+    
+    .sidebar .nav-link i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+      background-color: var(--accent-color);
+      color: var(--primary-color);
+    }
+    
+    .sidebar .nav-link.active {
+      font-weight: 600;
+    }
+    
+    /* Main Content */
+    .main-content {
+      padding: 20px;
+      background-color: #f5f7fa;
+      min-height: calc(100vh - 56px);
+    }
+    
+    /* Cards */
+    .dashboard-card {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: transform 0.3s ease;
+      border: none;
+    }
+    
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .stat-card {
+      text-align: center;
+      padding: 25px 15px;
+    }
+    
+    .stat-icon {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      opacity: 0.8;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    
+    .stat-text {
+      color: #666;
+      font-size: 0.9rem;
+    }
+    
+    /* Tablas */
+    .table-card {
+      overflow: hidden;
+    }
+    
+    .table th {
+      background-color: var(--accent-color);
+      border: none;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+    
+    .table td {
+      border-color: #f0f0f0;
+      vertical-align: middle;
+    }
+    
+    /* Badges */
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    
+    /* Botones de acción */
+    .btn-action {
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin: 0 2px;
+      border: none;
+      transition: all 0.3s;
+    }
+    
+    .btn-edit {
+      background-color: rgba(40, 167, 69, 0.1);
+      color: var(--success-color);
+    }
+    
+    .btn-edit:hover {
+      background-color: var(--success-color);
+      color: white;
+    }
+    
+    .btn-delete {
+      background-color: rgba(220, 53, 69, 0.1);
+      color: var(--danger-color);
+    }
+    
+    .btn-delete:hover {
+      background-color: var(--danger-color);
+      color: white;
+    }
+    
+    .btn-view {
+      background-color: rgba(26, 115, 232, 0.1);
+      color: var(--primary-color);
+    }
+    
+    .btn-view:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+    
+    /* Filtros */
+    .filter-section {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Modal */
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+      color: white;
+    }
+    
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1055;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        min-height: auto;
+      }
+      
+      .stat-card {
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container para notificaciones -->
+  <div class="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-hospital"></i> Hospital San Lucas
+      </a>
+      <div class="d-flex align-items-center">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+            <i class="fas fa-user-md me-2"></i> Administrador
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Mi Perfil</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Configuración</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="login.html"><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-md-3 col-lg-2 sidebar">
+        <div class="sidebar-sticky">
+          <ul class="nav flex-column">
+            <li class="nav-item">
+              <a class="nav-link active" href="#">
+                <i class="fas fa-home"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="medicos.html">
+                <i class="fas fa-user-md"></i> Médicos
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#">
+                <i class="fas fa-stethoscope"></i> Especialidades
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#">
+                <i class="fas fa-chart-bar"></i> Reportes
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#">
+                <i class="fas fa-cog"></i> Configuración
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 col-lg-10 main-content">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="mb-0">Panel de Control</h2>
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nuevaCitaModal">
+            <i class="fas fa-plus me-2"></i> Nueva Cita
+          </button>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-primary">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <div class="stat-number" id="totalCitas">0</div>
+              <div class="stat-text">Citas Hoy</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-success">
+                <i class="fas fa-user-injured"></i>
+              </div>
+              <div class="stat-number" id="pacientesAtendidos">0</div>
+              <div class="stat-text">Pacientes Atendidos</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-warning">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="stat-number" id="enEspera">0</div>
+              <div class="stat-text">En Espera</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-danger">
+                <i class="fas fa-times-circle"></i>
+              </div>
+              <div class="stat-number" id="canceladas">0</div>
+              <div class="stat-text">Canceladas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filter-section">
+          <div class="row">
+            <div class="col-md-3">
+              <label class="form-label">Fecha</label>
+              <input type="date" class="form-control" id="filtroFecha" value="">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Estado</label>
+              <select class="form-select" id="filtroEstado">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Médico</label>
+              <select class="form-select" id="filtroMedico">
+                <option value="">Todos</option>
+                <option value="1">Dra. Faviana Gomez</option>
+                <option value="Dr. Carlos Rodríguez">Dr. Carlos Rodríguez</option>
+                <option value="Dra. María González">Dra. María González</option>
+                <option value="Dr. Javier López">Dr. Javier López</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button class="btn btn-outline-primary w-100" id="btnFiltrar">
+                <i class="fas fa-filter me-2"></i> Filtrar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de Citas -->
+        <div class="dashboard-card table-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Citas del Día</h4>
+            <div>
+              <button class="btn btn-outline-secondary btn-sm" id="btnImprimir">
+                <i class="fas fa-print me-1"></i> Imprimir
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" id="btnExportar">
+                <i class="fas fa-download me-1"></i> Exportar
+              </button>
+              <button class="btn btn-outline-success btn-sm" id="btnActualizar">
+                <i class="fas fa-sync-alt me-1"></i> Actualizar
+              </button>
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th>Fecha y Hora</th>
+                  <th>Médico</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="citas">
+                <!-- Las citas se cargarán aquí -->
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted" id="contadorCitas">Mostrando 0 de 0 citas</div>
+            <nav>
+              <ul class="pagination mb-0" id="paginacion">
+                <!-- La paginación se generará aquí -->
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Sección adicional: Próximas Citas -->
+        <div class="row mt-4">
+          <div class="col-md-6">
+            <div class="dashboard-card">
+              <h5 class="mb-3"><i class="fas fa-clock text-warning me-2"></i>Próximas Citas</h5>
+              <div class="list-group" id="proximasCitas">
+                <!-- Las próximas citas se cargarán aquí -->
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="dashboard-card">
+              <h5 class="mb-3"><i class="fas fa-chart-pie text-info me-2"></i>Estadísticas Rápidas</h5>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span>Consultas Completadas</span>
+                  <span id="porcentajeCompletadas">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-success" id="barraCompletadas" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span>Pacientes Nuevos</span>
+                  <span id="porcentajeNuevos">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-info" id="barraNuevos" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span>Cancelaciones</span>
+                  <span id="porcentajeCanceladas">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-danger" id="barraCanceladas" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Nueva Cita -->
+  <div class="modal fade" id="nuevaCitaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Agendar Nueva Cita</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formNuevaCita">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Paciente</label>
+                <input type="text" class="form-control" id="nuevoPaciente" placeholder="Nombre del paciente" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="nuevoEmail" placeholder="Email del paciente" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Teléfono</label>
+                <input type="tel" class="form-control" id="nuevoTelefono" placeholder="Teléfono del paciente" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Edad</label>
+                <input type="number" class="form-control" id="nuevaEdad" placeholder="Edad del paciente" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="nuevaFecha" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Hora</label>
+                <input type="time" class="form-control" id="nuevaHora" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Motivo de Consulta</label>
+              <textarea class="form-control" id="nuevoMotivo" rows="3" placeholder="Describa el motivo de la consulta"></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnGuardarCita">Guardar Cita</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Editar Cita -->
+  <div class="modal fade" id="editarCitaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Cita</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formEditarCita">
+            <input type="hidden" id="editarId">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Paciente</label>
+                <input type="text" class="form-control" id="editarPaciente" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="editarEmail" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Teléfono</label>
+                <input type="tel" class="form-control" id="editarTelefono" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Edad</label>
+                <input type="number" class="form-control" id="editarEdad" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="editarFecha" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Hora</label>
+                <input type="time" class="form-control" id="editarHora" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Estado</label>
+              <select class="form-select" id="editarEstado" required>
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Motivo de Consulta</label>
+              <textarea class="form-control" id="editarMotivo" rows="3"></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnActualizarCita">Actualizar Cita</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Ver Detalles -->
+  <div class="modal fade" id="verCitaModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Detalles de la Cita</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detallesCita">
+          <!-- Los detalles se cargarán aquí -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ✅ CLAVE CORREGIDA - Debe coincidir con la del formulario de agendar citas
+    const CITAS_STORAGE_KEY = 'citas_clinica_medico';
+    
+    let citaActual = null;
+    let citasFiltradas = [];
+    const citasPorPagina = 5;
+    let paginaActual = 1;
+
+    // Función para obtener citas del localStorage
+    function obtenerCitas() {
+      const citasGuardadas = localStorage.getItem(CITAS_STORAGE_KEY);
+      return citasGuardadas ? JSON.parse(citasGuardadas) : [];
+    }
+
+    // Función para guardar citas en el localStorage
+    function guardarCitas(citas) {
+      localStorage.setItem(CITAS_STORAGE_KEY, JSON.stringify(citas));
+    }
+
+    // Función para mostrar notificaciones
+    function mostrarNotificacion(mensaje, tipo = 'success') {
+      const toastContainer = document.querySelector('.toast-container');
+      const toastId = 'toast-' + Date.now();
+      
+      const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center text-bg-${tipo} border-0" role="alert">
+          <div class="d-flex">
+            <div class="toast-body">
+              <i class="fas ${tipo === 'success' ? 'fa-check-circle' : tipo === 'warning' ? 'fa-exclamation-triangle' : 'fa-times-circle'} me-2"></i>
+              ${mensaje}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      `;
+      
+      toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+      const toastElement = document.getElementById(toastId);
+      const toast = new bootstrap.Toast(toastElement);
+      toast.show();
+      
+      // Remover el toast del DOM después de que se oculte
+      toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+      });
+    }
+
+    // Función para actualizar estadísticas
+    function actualizarEstadisticas() {
+      const citas = obtenerCitas();
+      const hoy = new Date().toISOString().split('T')[0];
+      const citasHoy = citas.filter(c => c.fecha === hoy);
+      
+      const total = citasHoy.length;
+      const atendidos = citasHoy.filter(c => c.estado === 'completada').length;
+      const enEspera = citasHoy.filter(c => c.estado === 'pendiente').length;
+      const canceladas = citasHoy.filter(c => c.estado === 'cancelada').length;
+      
+      document.getElementById('totalCitas').textContent = total;
+      document.getElementById('pacientesAtendidos').textContent = atendidos;
+      document.getElementById('enEspera').textContent = enEspera;
+      document.getElementById('canceladas').textContent = canceladas;
+      
+      // Actualizar barras de progreso
+      const porcentajeCompletadas = total > 0 ? Math.round((atendidos / total) * 100) : 0;
+      const porcentajeNuevos = 25; // Simulado
+      const porcentajeCanceladas = total > 0 ? Math.round((canceladas / total) * 100) : 0;
+      
+      document.getElementById('porcentajeCompletadas').textContent = porcentajeCompletadas + '%';
+      document.getElementById('barraCompletadas').style.width = porcentajeCompletadas + '%';
+      document.getElementById('porcentajeNuevos').textContent = porcentajeNuevos + '%';
+      document.getElementById('barraNuevos').style.width = porcentajeNuevos + '%';
+      document.getElementById('porcentajeCanceladas').textContent = porcentajeCanceladas + '%';
+      document.getElementById('barraCanceladas').style.width = porcentajeCanceladas + '%';
+    }
+
+    // Función para cargar citas en la tabla
+    function cargarCitas() {
+      const citas = obtenerCitas();
+      const tbody = document.getElementById('citas');
+      tbody.innerHTML = '';
+
+      // Calcular índices para paginación
+      const inicio = (paginaActual - 1) * citasPorPagina;
+      const fin = inicio + citasPorPagina;
+      const citasPagina = citasFiltradas.slice(inicio, fin);
+
+      if (citasPagina.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center py-4">
+              <i class="fas fa-calendar-times fa-2x text-muted mb-2"></i>
+              <p class="text-muted">No se encontraron citas</p>
+            </td>
+          </tr>
+        `;
+      } else {
+        citasPagina.forEach(cita => {
+          const tr = document.createElement('tr');
+          
+          // Determinar clase de badge según estado
+          let badgeClass = '';
+          let badgeText = '';
+          switch(cita.estado) {
+            case 'confirmada':
+              badgeClass = 'bg-success';
+              badgeText = 'Confirmada';
+              break;
+            case 'pendiente':
+              badgeClass = 'bg-warning';
+              badgeText = 'Pendiente';
+              break;
+            case 'completada':
+              badgeClass = 'bg-primary';
+              badgeText = 'Completada';
+              break;
+            case 'cancelada':
+              badgeClass = 'bg-danger';
+              badgeText = 'Cancelada';
+              break;
+          }
+
+          // ✅ MOSTRAR MÉDICO ASIGNADO
+          const medicoNombre = cita.medico_nombre || 'Dra. Faviana Gomez';
+
+          tr.innerHTML = `
+            <td>${cita.nombre}</td>
+            <td>${cita.email}</td>
+            <td>${cita.telefono}</td>
+            <td>${cita.fecha} ${cita.hora}</td>
+            <td>${medicoNombre}</td>
+            <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+            <td>
+              <button class="btn btn-action btn-view" onclick="verCita(${cita.id})" title="Ver detalles">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn btn-action btn-edit" onclick="editarCita(${cita.id})" title="Editar cita">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-action btn-delete" onclick="eliminarCita(${cita.id})" title="Eliminar cita">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          `;
+          
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Actualizar contador y paginación
+      document.getElementById('contadorCitas').textContent = 
+        `Mostrando ${citasPagina.length} de ${citasFiltradas.length} citas`;
+      
+      actualizarPaginacion();
+    }
+
+    // Función para actualizar la paginación
+    function actualizarPaginacion() {
+      const totalPaginas = Math.ceil(citasFiltradas.length / citasPorPagina);
+      const paginacion = document.getElementById('paginacion');
+      paginacion.innerHTML = '';
+
+      // Botón anterior
+      const liAnterior = document.createElement('li');
+      liAnterior.className = `page-item ${paginaActual === 1 ? 'disabled' : ''}`;
+      liAnterior.innerHTML = `<a class="page-link" href="#" onclick="cambiarPagina(${paginaActual - 1})">Anterior</a>`;
+      paginacion.appendChild(liAnterior);
+
+      // Números de página
+      for (let i = 1; i <= totalPaginas; i++) {
+        const li = document.createElement('li');
+        li.className = `page-item ${paginaActual === i ? 'active' : ''}`;
+        li.innerHTML = `<a class="page-link" href="#" onclick="cambiarPagina(${i})">${i}</a>`;
+        paginacion.appendChild(li);
+      }
+
+      // Botón siguiente
+      const liSiguiente = document.createElement('li');
+      liSiguiente.className = `page-item ${paginaActual === totalPaginas ? 'disabled' : ''}`;
+      liSiguiente.innerHTML = `<a class="page-link" href="#" onclick="cambiarPagina(${paginaActual + 1})">Siguiente</a>`;
+      paginacion.appendChild(liSiguiente);
+    }
+
+    // Función para cambiar de página
+    function cambiarPagina(pagina) {
+      paginaActual = pagina;
+      cargarCitas();
+    }
+
+    // Función para cargar próximas citas
+    function cargarProximasCitas() {
+      const citas = obtenerCitas();
+      const container = document.getElementById('proximasCitas');
+      container.innerHTML = '';
+
+      // Obtener citas de hoy ordenadas por hora
+      const hoy = new Date().toISOString().split('T')[0];
+      const citasHoy = citas
+        .filter(c => c.fecha === hoy && c.estado === 'pendiente')
+        .sort((a, b) => a.hora.localeCompare(b.hora))
+        .slice(0, 3);
+
+      if (citasHoy.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted py-3">No hay citas próximas</div>';
+        return;
+      }
+
+      citasHoy.forEach(cita => {
+        const div = document.createElement('div');
+        div.className = 'list-group-item d-flex justify-content-between align-items-center';
+        
+        const ahora = new Date();
+        const [horas, minutos] = cita.hora.split(':');
+        const horaCita = new Date();
+        horaCita.setHours(parseInt(horas), parseInt(minutos), 0, 0);
+        
+        const diferencia = horaCita - ahora;
+        const minutosRestantes = Math.floor(diferencia / (1000 * 60));
+        
+        let badgeClass = 'bg-secondary';
+        let badgeText = '';
+        
+        if (minutosRestantes < 0) {
+          badgeClass = 'bg-warning';
+          badgeText = 'En progreso';
+        } else if (minutosRestantes <= 15) {
+          badgeClass = 'bg-warning';
+          badgeText = 'En 15 min';
+        } else if (minutosRestantes <= 45) {
+          badgeClass = 'bg-primary';
+          badgeText = 'En 45 min';
+        } else {
+          badgeClass = 'bg-secondary';
+          badgeText = `En ${Math.floor(minutosRestantes / 60)}h ${minutosRestantes % 60}m`;
+        }
+
+        div.innerHTML = `
+          <div>
+            <h6 class="mb-1">${cita.nombre}</h6>
+            <small class="text-muted">${cita.hora} - ${cita.email}</small>
+          </div>
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        `;
+        
+        container.appendChild(div);
+      });
+    }
+
+    // Función para ver detalles de una cita
+    function verCita(id) {
+      const citas = obtenerCitas();
+      const cita = citas.find(c => c.id === id);
+      if (!cita) return;
+
+      const detalles = document.getElementById('detallesCita');
+      detalles.innerHTML = `
+        <div class="mb-3">
+          <strong>Paciente:</strong> ${cita.nombre}
+        </div>
+        <div class="mb-3">
+          <strong>Email:</strong> ${cita.email}
+        </div>
+        <div class="mb-3">
+          <strong>Teléfono:</strong> ${cita.telefono}
+        </div>
+        <div class="mb-3">
+          <strong>Edad:</strong> ${cita.edad} años
+        </div>
+        <div class="mb-3">
+          <strong>Fecha y Hora:</strong> ${cita.fecha} ${cita.hora}
+        </div>
+        <div class="mb-3">
+          <strong>Médico:</strong> ${cita.medico_nombre || 'Dra. Faviana Gomez'}
+        </div>
+        <div class="mb-3">
+          <strong>Estado:</strong> <span class="badge ${getBadgeClass(cita.estado)}">${getEstadoTexto(cita.estado)}</span>
+        </div>
+        <div class="mb-3">
+          <strong>Motivo:</strong> ${cita.sintomas || 'No especificado'}
+        </div>
+        <div class="mb-3">
+          <strong>Fecha de Creación:</strong> ${new Date(cita.fechaCreacion).toLocaleString()}
+        </div>
+      `;
+
+      const modal = new bootstrap.Modal(document.getElementById('verCitaModal'));
+      modal.show();
+    }
+
+    // Función para editar una cita
+    function editarCita(id) {
+      const citas = obtenerCitas();
+      const cita = citas.find(c => c.id === id);
+      if (!cita) return;
+
+      citaActual = cita;
+
+      // Llenar el formulario con los datos actuales
+      document.getElementById('editarId').value = cita.id;
+      document.getElementById('editarPaciente').value = cita.nombre;
+      document.getElementById('editarEmail').value = cita.email;
+      document.getElementById('editarTelefono').value = cita.telefono;
+      document.getElementById('editarEdad').value = cita.edad;
+      document.getElementById('editarFecha').value = cita.fecha;
+      document.getElementById('editarHora').value = cita.hora;
+      document.getElementById('editarEstado').value = cita.estado;
+      document.getElementById('editarMotivo').value = cita.sintomas || '';
+
+      const modal = new bootstrap.Modal(document.getElementById('editarCitaModal'));
+      modal.show();
+    }
+
+    // Función para eliminar una cita
+    function eliminarCita(id) {
+      if (!confirm('¿Está seguro de que desea eliminar esta cita?')) {
+        return;
+      }
+
+      const citas = obtenerCitas();
+      const nuevasCitas = citas.filter(c => c.id !== id);
+      guardarCitas(nuevasCitas);
+      
+      // Actualizar datos
+      citasFiltradas = nuevasCitas;
+      cargarCitas();
+      actualizarEstadisticas();
+      cargarProximasCitas();
+      
+      mostrarNotificacion('Cita eliminada correctamente', 'success');
+    }
+
+    // Función para obtener la clase del badge según el estado
+    function getBadgeClass(estado) {
+      switch(estado) {
+        case 'confirmada': return 'bg-success';
+        case 'pendiente': return 'bg-warning';
+        case 'completada': return 'bg-primary';
+        case 'cancelada': return 'bg-danger';
+        default: return 'bg-secondary';
+      }
+    }
+
+    // Función para obtener el texto del estado
+    function getEstadoTexto(estado) {
+      switch(estado) {
+        case 'confirmada': return 'Confirmada';
+        case 'pendiente': return 'Pendiente';
+        case 'completada': return 'Completada';
+        case 'cancelada': return 'Cancelada';
+        default: return estado;
+      }
+    }
+
+    // Función para filtrar citas
+    function filtrarCitas() {
+      const citas = obtenerCitas();
+      const fecha = document.getElementById('filtroFecha').value;
+      const estado = document.getElementById('filtroEstado').value;
+      const medico = document.getElementById('filtroMedico').value;
+
+      citasFiltradas = citas.filter(cita => {
+        let coincide = true;
+        
+        if (fecha && cita.fecha !== fecha) {
+          coincide = false;
+        }
+        
+        if (estado && cita.estado !== estado) {
+          coincide = false;
+        }
+        
+        // Filtrar por médico
+        if (medico) {
+          const medicoCita = cita.medico_nombre || 'Dra. Faviana Gomez';
+          if (medicoCita !== medico) {
+            coincide = false;
+          }
+        }
+        
+        return coincide;
+      });
+
+      paginaActual = 1;
+      cargarCitas();
+    }
+
+    // Función para crear nueva cita
+    function crearNuevaCita() {
+      const paciente = document.getElementById('nuevoPaciente').value;
+      const email = document.getElementById('nuevoEmail').value;
+      const telefono = document.getElementById('nuevoTelefono').value;
+      const edad = document.getElementById('nuevaEdad').value;
+      const fecha = document.getElementById('nuevaFecha').value;
+      const hora = document.getElementById('nuevaHora').value;
+      const motivo = document.getElementById('nuevoMotivo').value;
+
+      if (!paciente || !email || !telefono || !edad || !fecha || !hora) {
+        mostrarNotificacion('Por favor complete todos los campos obligatorios', 'warning');
+        return;
+      }
+
+      const citas = obtenerCitas();
+      const nuevoId = Math.max(...citas.map(c => c.id), 0) + 1;
+
+      const nuevaCita = {
+        id: nuevoId,
+        nombre: paciente,
+        email: email,
+        telefono: telefono,
+        edad: parseInt(edad),
+        fecha: fecha,
+        hora: hora,
+        sintomas: motivo,
+        estado: 'pendiente',
+        fechaCreacion: new Date().toISOString(),
+        // ✅ AGREGAR MÉDICO ASIGNADO PARA CONSISTENCIA
+        medico_id: 1,
+        medico_nombre: "Dra. Faviana Gomez"
+      };
+
+      citas.push(nuevaCita);
+      guardarCitas(citas);
+
+      // Cerrar modal y resetear formulario
+      const modal = bootstrap.Modal.getInstance(document.getElementById('nuevaCitaModal'));
+      modal.hide();
+      document.getElementById('formNuevaCita').reset();
+
+      // Actualizar interfaz
+      citasFiltradas = citas;
+      cargarCitas();
+      actualizarEstadisticas();
+      cargarProximasCitas();
+      
+      mostrarNotificacion('Cita creada correctamente', 'success');
+    }
+
+    // Función para actualizar cita
+    function actualizarCita() {
+      if (!citaActual) return;
+
+      const paciente = document.getElementById('editarPaciente').value;
+      const email = document.getElementById('editarEmail').value;
+      const telefono = document.getElementById('editarTelefono').value;
+      const edad = document.getElementById('editarEdad').value;
+      const fecha = document.getElementById('editarFecha').value;
+      const hora = document.getElementById('editarHora').value;
+      const estado = document.getElementById('editarEstado').value;
+      const motivo = document.getElementById('editarMotivo').value;
+
+      if (!paciente || !email || !telefono || !edad || !fecha || !hora) {
+        mostrarNotificacion('Por favor complete todos los campos obligatorios', 'warning');
+        return;
+      }
+
+      const citas = obtenerCitas();
+      const citaIndex = citas.findIndex(c => c.id === citaActual.id);
+
+      if (citaIndex === -1) {
+        mostrarNotificacion('Error: No se encontró la cita', 'danger');
+        return;
+      }
+
+      // Actualizar cita
+      citas[citaIndex] = {
+        ...citas[citaIndex],
+        nombre: paciente,
+        email: email,
+        telefono: telefono,
+        edad: parseInt(edad),
+        fecha: fecha,
+        hora: hora,
+        estado: estado,
+        sintomas: motivo
+      };
+
+      guardarCitas(citas);
+
+      // Cerrar modal
+      const modal = bootstrap.Modal.getInstance(document.getElementById('editarCitaModal'));
+      modal.hide();
+
+      // Actualizar interfaz
+      citasFiltradas = citas;
+      cargarCitas();
+      actualizarEstadisticas();
+      cargarProximasCitas();
+      
+      mostrarNotificacion('Cita actualizada correctamente', 'success');
+    }
+
+    // Función para imprimir
+    function imprimirCitas() {
+      window.print();
+    }
+
+    // Función para exportar (simulada)
+    function exportarCitas() {
+      mostrarNotificacion('Exportando citas... El archivo se descargará pronto.', 'info');
+      // En una implementación real, aquí se generaría y descargaría el archivo
+    }
+
+    // Función para actualizar datos
+    function actualizarDatos() {
+      const citas = obtenerCitas();
+      citasFiltradas = citas;
+      paginaActual = 1;
+      cargarCitas();
+      actualizarEstadisticas();
+      cargarProximasCitas();
+      mostrarNotificacion('Datos actualizados correctamente', 'success');
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      // Configurar fecha mínima para nueva cita
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('nuevaFecha').min = hoy;
+      document.getElementById('editarFecha').min = hoy;
+      document.getElementById('filtroFecha').value = hoy;
+
+      // Cargar datos iniciales
+      const citas = obtenerCitas();
+      citasFiltradas = citas;
+      cargarCitas();
+      actualizarEstadisticas();
+      cargarProximasCitas();
+
+      // Asignar event listeners
+      document.getElementById('btnFiltrar').addEventListener('click', filtrarCitas);
+      document.getElementById('btnGuardarCita').addEventListener('click', crearNuevaCita);
+      document.getElementById('btnActualizarCita').addEventListener('click', actualizarCita);
+      document.getElementById('btnImprimir').addEventListener('click', imprimirCitas);
+      document.getElementById('btnExportar').addEventListener('click', exportarCitas);
+      document.getElementById('btnActualizar').addEventListener('click', actualizarDatos);
+
+      // Permitir filtrar con Enter en los filtros
+      ['filtroFecha', 'filtroEstado', 'filtroMedico'].forEach(id => {
+        document.getElementById(id).addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') filtrarCitas();
+        });
+      });
+    });
+
+    // Hacer funciones globales para los onclick
+    window.verCita = verCita;
+    window.editarCita = editarCita;
+    window.eliminarCita = eliminarCita;
+    window.cambiarPagina = cambiarPagina;
+  </script>
+</body>
+</html>

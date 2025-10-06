@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro - Hospital</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #1a73e8;
+      --primary-dark: #0d47a1;
+      --secondary-color: #4fc3f7;
+      --light-color: #f8f9fa;
+      --accent-color: #e3f2fd;
+      --text-color: #333;
+      --border-radius: 12px;
+      --success-color: #28a745;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color);
+      padding: 20px;
+    }
+
+    .register-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .register-card {
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .register-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+      color: white;
+      text-align: center;
+      padding: 35px 20px;
+      position: relative;
+    }
+
+    .card-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='rgba(255,255,255,0.1)' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z'%3E%3C/path%3E%3C/svg%3E");
+      opacity: 0.1;
+    }
+
+    .hospital-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .card-body {
+      padding: 35px 30px;
+    }
+
+    .form-control {
+      border-radius: 8px;
+      padding: 14px 16px;
+      border: 1px solid #e0e0e0;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.15);
+    }
+
+    .input-group-text {
+      background-color: white;
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      color: var(--primary-color);
+    }
+
+    .input-group .form-control {
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .btn-register {
+      background: linear-gradient(135deg, var(--success-color) 0%, #1e7e34 100%);
+      border: none;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      width: 100%;
+      transition: all 0.3s;
+      font-size: 1.05rem;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 15px rgba(40, 167, 69, 0.4);
+    }
+
+    .footer-links {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 0.9rem;
+    }
+
+    .footer-links a {
+      color: var(--primary-color);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary-dark);
+      text-decoration: underline;
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 12px 15px;
+      border: none;
+    }
+
+    .hospital-name {
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .system-name {
+      font-size: 1rem;
+      opacity: 0.9;
+      margin-top: 5px;
+    }
+
+    .form-label {
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #777;
+      cursor: pointer;
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .password-container .form-control {
+      padding-right: 45px;
+    }
+
+    .password-strength {
+      height: 5px;
+      border-radius: 5px;
+      margin-top: 5px;
+      background-color: #e0e0e0;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s, background-color 0.3s;
+    }
+
+    .password-requirements {
+      font-size: 0.8rem;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .requirement {
+      display: flex;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .requirement i {
+      margin-right: 5px;
+      font-size: 0.7rem;
+    }
+
+    .requirement.met {
+      color: var(--success-color);
+    }
+
+    @media (max-width: 576px) {
+      .card-body {
+        padding: 25px 20px;
+      }
+
+      .card-header {
+        padding: 25px 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="register-container">
+    <div class="register-card">
+      <div class="card-header">
+        <i class="fas fa-user-plus hospital-icon"></i>
+        <div class="hospital-name">Hospital San Lucas</div>
+        <div class="system-name">Crear Nueva Cuenta</div>
+      </div>
+      <div class="card-body">
+        <h4 class="text-center mb-4">Registro de Personal</h4>
+        <form id="registerForm">
+          <div class="mb-4">
+            <label for="nombre" class="form-label">Nombre Completo</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-user"></i></span>
+              <input type="text" id="nombre" class="form-control" placeholder="Ingrese su nombre completo" required />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="email" class="form-label">Correo Electrónico</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+              <input type="email" id="email" class="form-control" placeholder="usuario@hospital.com" required />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label">Contraseña</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <div class="password-container" style="flex: 1;">
+                <input type="password" id="password" class="form-control" placeholder="Cree una contraseña segura"
+                  required />
+                <button type="button" class="password-toggle" id="togglePassword">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="password-strength mt-2">
+              <div class="password-strength-bar" id="passwordStrengthBar"></div>
+            </div>
+            <div class="password-requirements" id="passwordRequirements">
+              <div class="requirement" id="reqLength">
+                <i class="fas fa-times-circle"></i> Mínimo 8 caracteres
+              </div>
+              <div class="requirement" id="reqUpper">
+                <i class="fas fa-times-circle"></i> Al menos una mayúscula
+              </div>
+              <div class="requirement" id="reqNumber">
+                <i class="fas fa-times-circle"></i> Al menos un número
+              </div>
+              <div class="requirement" id="reqSpecial">
+                <i class="fas fa-times-circle"></i> Al menos un carácter especial
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="confirmPassword" class="form-label">Confirmar Contraseña</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <div class="password-container" style="flex: 1;">
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Repita su contraseña"
+                  required />
+                <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div id="passwordMatch" class="mt-2" style="font-size: 0.8rem;"></div>
+          </div>
+
+          <div class="mb-4 form-check">
+            <input type="checkbox" class="form-check-input" id="terms" required>
+            <label class="form-check-label" for="terms">
+              Acepto los <a href="#" class="text-decoration-none">términos y condiciones</a> y la
+              <a href="#" class="text-decoration-none">política de privacidad</a>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-register mb-3">
+            <i class="fas fa-user-plus me-2"></i> Crear Cuenta
+          </button>
+
+          <div id="msg" class="alert d-none" role="alert"></div>
+        </form>
+
+        <div class="footer-links">
+          ¿Ya tiene una cuenta? <a href="login.html">Iniciar Sesión</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Validar que las contraseñas coincidan
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        showMessage('Las contraseñas no coinciden', 'danger');
+        return;
+      }
+
+      // Validar fortaleza de contraseña
+      if (!isPasswordStrong(password)) {
+        showMessage('La contraseña no cumple con los requisitos de seguridad', 'danger');
+        return;
+      }
+
+      // Mostrar indicador de carga
+      const submitBtn = document.querySelector('.btn-register');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Procesando...';
+      submitBtn.disabled = true;
+
+      try {
+        // Simular tiempo de respuesta del servidor
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        const res = await fetch('/api/usuarios/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre: document.getElementById('nombre').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+            rol: 'PACIENTE'
+          })
+
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          showMessage(data.mensaje || 'Registro exitoso. Redirigiendo...', 'success');
+
+          // Redirigir después de 1.5 segundos
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 1500);
+        } else {
+          showMessage(data.error || 'Error en el registro', 'danger');
+
+          // Restaurar botón
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        }
+      } catch (error) {
+        showMessage('Error de conexión. Intente nuevamente.', 'danger');
+
+        // Restaurar botón
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Función para mostrar mensajes
+    function showMessage(message, type) {
+      const msg = document.getElementById('msg');
+      msg.textContent = message;
+      msg.className = `alert alert-${type}`;
+      msg.classList.remove('d-none');
+
+      // Auto-ocultar mensajes de éxito después de 5 segundos
+      if (type === 'success') {
+        setTimeout(() => {
+          msg.classList.add('d-none');
+        }, 5000);
+      }
+    }
+
+    // Función para validar fortaleza de contraseña
+    function isPasswordStrong(password) {
+      const hasMinLength = password.length >= 8;
+      const hasUpperCase = /[A-Z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+      return hasMinLength && hasUpperCase && hasNumber && hasSpecialChar;
+    }
+
+    // Función para evaluar y mostrar fortaleza de contraseña
+    function evaluatePasswordStrength(password) {
+      let strength = 0;
+      const requirements = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        number: /\d/.test(password),
+        special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+      };
+
+      // Actualizar indicadores visuales de requisitos
+      Object.keys(requirements).forEach(key => {
+        const element = document.getElementById(`req${key.charAt(0).toUpperCase() + key.slice(1)}`);
+        const icon = element.querySelector('i');
+
+        if (requirements[key]) {
+          element.classList.add('met');
+          icon.className = 'fas fa-check-circle';
+          strength++;
+        } else {
+          element.classList.remove('met');
+          icon.className = 'fas fa-times-circle';
+        }
+      });
+
+      // Actualizar barra de fortaleza
+      const strengthBar = document.getElementById('passwordStrengthBar');
+      const percentage = (strength / 4) * 100;
+
+      strengthBar.style.width = `${percentage}%`;
+
+      if (percentage < 25) {
+        strengthBar.style.backgroundColor = '#dc3545';
+      } else if (percentage < 50) {
+        strengthBar.style.backgroundColor = '#fd7e14';
+      } else if (percentage < 75) {
+        strengthBar.style.backgroundColor = '#ffc107';
+      } else {
+        strengthBar.style.backgroundColor = '#28a745';
+      }
+    }
+
+    // Función para verificar coincidencia de contraseñas
+    function checkPasswordMatch() {
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const matchElement = document.getElementById('passwordMatch');
+
+      if (confirmPassword === '') {
+        matchElement.textContent = '';
+        matchElement.className = '';
+        return;
+      }
+
+      if (password === confirmPassword) {
+        matchElement.textContent = 'Las contraseñas coinciden';
+        matchElement.className = 'text-success';
+      } else {
+        matchElement.textContent = 'Las contraseñas no coinciden';
+        matchElement.className = 'text-danger';
+      }
+    }
+
+    // Event listeners para funcionalidades de contraseña
+    document.getElementById('password').addEventListener('input', function () {
+      evaluatePasswordStrength(this.value);
+      checkPasswordMatch();
+    });
+
+    document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
+
+    // Funciones para mostrar/ocultar contraseña
+    document.getElementById('togglePassword').addEventListener('click', function () {
+      const passwordInput = document.getElementById('password');
+      const icon = this.querySelector('i');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    });
+
+    document.getElementById('toggleConfirmPassword').addEventListener('click', function () {
+      const passwordInput = document.getElementById('confirmPassword');
+      const icon = this.querySelector('i');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    });
+
+    // Efecto de enfoque en los campos
+    document.querySelectorAll('.form-control').forEach(input => {
+      input.addEventListener('focus', function () {
+        this.parentElement.parentElement.classList.add('focused');
+      });
+
+      input.addEventListener('blur', function () {
+        if (this.value === "") {
+          this.parentElement.parentElement.classList.remove('focused');
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

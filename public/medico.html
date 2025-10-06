@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citas del Día - Dra. Faviana Gomez</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #1a73e8;
+      --primary-dark: #0d47a1;
+      --secondary-color: #4fc3f7;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-color: #f8f9fa;
+      --accent-color: #e3f2fd;
+      --text-color: #333;
+      --border-radius: 12px;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: var(--text-color);
+    }
+    
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+    
+    .navbar-brand i {
+      margin-right: 10px;
+    }
+    
+    /* Main Content */
+    .main-content {
+      padding: 20px;
+      background-color: #f5f7fa;
+      min-height: calc(100vh - 56px);
+    }
+    
+    /* Cards */
+    .dashboard-card {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      padding: 20px;
+      margin-bottom: 20px;
+      border: none;
+    }
+    
+    .stat-card {
+      text-align: center;
+      padding: 25px 15px;
+    }
+    
+    .stat-icon {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      opacity: 0.8;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    
+    .stat-text {
+      color: #666;
+      font-size: 0.9rem;
+    }
+    
+    /* Lista de citas */
+    .appointment-list {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    
+    .appointment-item {
+      border-left: 4px solid var(--primary-color);
+      padding: 15px;
+      margin-bottom: 10px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .appointment-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .appointment-item.urgent {
+      border-left-color: var(--danger-color);
+      background: #fff5f5;
+    }
+    
+    .appointment-item.completed {
+      border-left-color: var(--success-color);
+      background: #f8fff9;
+    }
+
+    .appointment-item.cancelled {
+      border-left-color: var(--warning-color);
+      background: #fffbf0;
+    }
+    
+    .appointment-time {
+      font-weight: 600;
+      color: var(--primary-dark);
+      font-size: 1.1rem;
+    }
+    
+    .appointment-patient {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+    
+    .appointment-reason {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    /* Loading spinner */
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Badges */
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* Botones de acción */
+    .btn-action {
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin: 0 2px;
+      border: none;
+      transition: all 0.3s;
+    }
+    
+    .btn-complete {
+      background-color: rgba(40, 167, 69, 0.1);
+      color: var(--success-color);
+    }
+    
+    .btn-complete:hover {
+      background-color: var(--success-color);
+      color: white;
+    }
+    
+    .btn-cancel {
+      background-color: rgba(220, 53, 69, 0.1);
+      color: var(--danger-color);
+    }
+    
+    .btn-cancel:hover {
+      background-color: var(--danger-color);
+      color: white;
+    }
+    
+    .btn-view {
+      background-color: rgba(26, 115, 232, 0.1);
+      color: var(--primary-color);
+    }
+    
+    .btn-view:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1055;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stat-card {
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container para notificaciones -->
+  <div class="toast-container"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-hospital"></i> Hospital San Lucas
+      </a>
+      <div class="d-flex align-items-center">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+            <i class="fas fa-user-md me-2"></i> Dra. Faviana Gomez
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Mi Perfil</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Configuración</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="login.html"><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Main Content -->
+      <div class="col-12 main-content">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="mb-0">Citas del Día</h2>
+            <p class="text-muted mb-0">Bienvenida, Dra. Faviana Gomez</p>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold" id="fechaActual"></div>
+            <div class="text-muted small" id="horaActual"></div>
+          </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-primary">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <div class="stat-number" id="totalCitas">0</div>
+              <div class="stat-text">Total Citas Hoy</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-success">
+                <i class="fas fa-user-check"></i>
+              </div>
+              <div class="stat-number" id="atendidas">0</div>
+              <div class="stat-text">Atendidas</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-warning">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="stat-number" id="pendientes">0</div>
+              <div class="stat-text">Pendientes</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="dashboard-card stat-card">
+              <div class="stat-icon text-info">
+                <i class="fas fa-user-plus"></i>
+              </div>
+              <div class="stat-number" id="nuevosPacientes">0</div>
+              <div class="stat-text">Pacientes Nuevos</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Citas -->
+        <div class="dashboard-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0"><i class="fas fa-list-alt me-2 text-primary"></i>Mis Citas de Hoy</h4>
+            <div>
+              <button class="btn btn-outline-primary btn-sm" id="btnRecargar">
+                <i class="fas fa-sync-alt me-1"></i> Actualizar
+              </button>
+            </div>
+          </div>
+          
+          <div class="appointment-list" id="listaCitas">
+            <div class="text-center py-4">
+              <div class="loading-spinner mx-auto mb-2"></div>
+              <p class="text-muted mb-0">Cargando citas...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Ver Detalles -->
+  <div class="modal fade" id="verCitaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Detalles de la Cita</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detallesCita">
+          <!-- Los detalles se cargarán aquí -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Clave de almacenamiento (DEBE COINCIDIR con el formulario)
+    const CITAS_STORAGE_KEY = 'citas_clinica_medico';
+    
+    // Datos de la Dra. Faviana Gomez
+    const MEDICO_ID = 1;
+    const MEDICO_NOMBRE = "Dra. Faviana Gomez";
+
+    // Función para mostrar notificaciones
+    function mostrarNotificacion(mensaje, tipo = 'success') {
+      const toastContainer = document.querySelector('.toast-container');
+      const toastId = 'toast-' + Date.now();
+      
+      const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center text-bg-${tipo} border-0" role="alert">
+          <div class="d-flex">
+            <div class="toast-body">
+              <i class="fas ${tipo === 'success' ? 'fa-check-circle' : tipo === 'warning' ? 'fa-exclamation-triangle' : 'fa-times-circle'} me-2"></i>
+              ${mensaje}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      `;
+      
+      toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+      const toastElement = document.getElementById(toastId);
+      const toast = new bootstrap.Toast(toastElement);
+      toast.show();
+      
+      // Remover el toast del DOM después de que se oculte
+      toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+      });
+    }
+
+    // Función para actualizar fecha y hora
+    function actualizarFechaHora() {
+      const ahora = new Date();
+      
+      // Formatear fecha
+      const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const fechaFormateada = ahora.toLocaleDateString('es-ES', opcionesFecha);
+      document.getElementById('fechaActual').textContent = fechaFormateada;
+      
+      // Formatear hora
+      const opcionesHora = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      const horaFormateada = ahora.toLocaleTimeString('es-ES', opcionesHora);
+      document.getElementById('horaActual').textContent = horaFormateada;
+    }
+
+    // Función para formatear hora
+    function formatearHora(horaString) {
+      if (!horaString) return '--:--';
+      
+      const hora = new Date(`2000-01-01T${horaString}`);
+      return hora.toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+    }
+
+    // Función para obtener el estado de la cita
+    function obtenerEstadoCita(estado) {
+      const estados = {
+        'pendiente': { texto: 'Pendiente', clase: 'warning' },
+        'confirmada': { texto: 'Confirmada', clase: 'primary' },
+        'completada': { texto: 'Completada', clase: 'success' },
+        'cancelada': { texto: 'Cancelada', clase: 'danger' },
+        'no_asistio': { texto: 'No Asistió', clase: 'secondary' }
+      };
+      
+      return estados[estado] || { texto: estado, clase: 'secondary' };
+    }
+
+    // Función para obtener citas del localStorage
+    function obtenerCitas() {
+      const citasGuardadas = localStorage.getItem(CITAS_STORAGE_KEY);
+      return citasGuardadas ? JSON.parse(citasGuardadas) : [];
+    }
+
+    // Función para actualizar una cita
+    function actualizarCita(citaActualizada) {
+      const citas = obtenerCitas();
+      const citaIndex = citas.findIndex(c => c.id === citaActualizada.id);
+      
+      if (citaIndex !== -1) {
+        citas[citaIndex] = { ...citas[citaIndex], ...citaActualizada };
+        localStorage.setItem(CITAS_STORAGE_KEY, JSON.stringify(citas));
+        return true;
+      }
+      return false;
+    }
+
+    // Función para cargar citas del día
+    function cargarCitasDelDia() {
+      try {
+        const citas = obtenerCitas();
+        const hoy = new Date().toISOString().split('T')[0];
+        
+        // Filtrar citas de hoy y de la Dra. Faviana Gomez
+        const citasHoy = citas.filter(cita => {
+          return cita.fecha === hoy && cita.medico_id === MEDICO_ID;
+        });
+        
+        // Procesar y mostrar las citas
+        mostrarCitas(citasHoy);
+        actualizarEstadisticas(citasHoy);
+        
+      } catch (error) {
+        console.error('Error al cargar citas:', error);
+        mostrarError('No se pudieron cargar las citas del sistema.');
+      }
+    }
+
+    // Función para mostrar citas en la lista
+    function mostrarCitas(citas) {
+      const listaCitas = document.getElementById('listaCitas');
+      
+      if (citas.length === 0) {
+        listaCitas.innerHTML = `
+          <div class="text-center py-4">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No hay citas programadas para hoy</h5>
+            <p class="text-muted">No se encontraron citas para el día de hoy.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Ordenar citas por hora
+      citas.sort((a, b) => a.hora.localeCompare(b.hora));
+      
+      let html = '';
+      
+      citas.forEach(cita => {
+        const estado = obtenerEstadoCita(cita.estado);
+        const horaFormateada = formatearHora(cita.hora);
+        
+        // Determinar clase CSS según el estado
+        let claseCita = 'appointment-item';
+        if (cita.estado === 'completada') {
+          claseCita += ' completed';
+        } else if (cita.estado === 'cancelada' || cita.estado === 'no_asistio') {
+          claseCita += ' cancelled';
+        }
+        
+        html += `
+          <div class="${claseCita}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="appointment-time">${horaFormateada}</div>
+                <div class="appointment-patient">${cita.nombre}</div>
+                <div class="appointment-reason">${cita.sintomas || 'Consulta general'}</div>
+              </div>
+              <span class="badge bg-${estado.clase}">${estado.texto}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">
+                Edad: ${cita.edad || 'N/A'} años • Tel: ${cita.telefono}<br>
+                Email: ${cita.email}
+              </small>
+              <div>
+                <button class="btn btn-action btn-view" onclick="verDetallesCita(${cita.id})" title="Ver detalles">
+                  <i class="fas fa-eye"></i>
+                </button>
+                ${cita.estado === 'pendiente' || cita.estado === 'confirmada' ? `
+                <button class="btn btn-action btn-complete" onclick="completarCita(${cita.id})" title="Marcar como completada">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button class="btn btn-action btn-cancel" onclick="cancelarCita(${cita.id})" title="Cancelar cita">
+                  <i class="fas fa-times"></i>
+                </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      listaCitas.innerHTML = html;
+    }
+
+    // Función para actualizar estadísticas
+    function actualizarEstadisticas(citas) {
+      const total = citas.length;
+      const atendidas = citas.filter(c => c.estado === 'completada').length;
+      const pendientes = citas.filter(c => c.estado === 'pendiente' || c.estado === 'confirmada').length;
+      
+      // Contar pacientes nuevos (primera cita del día)
+      const pacientesHoy = [...new Set(citas.map(c => c.email))];
+      const nuevosPacientes = pacientesHoy.length;
+      
+      document.getElementById('totalCitas').textContent = total;
+      document.getElementById('atendidas').textContent = atendidas;
+      document.getElementById('pendientes').textContent = pendientes;
+      document.getElementById('nuevosPacientes').textContent = nuevosPacientes;
+    }
+
+    // Función para mostrar errores
+    function mostrarError(mensaje) {
+      const listaCitas = document.getElementById('listaCitas');
+      listaCitas.innerHTML = `
+        <div class="text-center py-4 text-danger">
+          <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+          <p>${mensaje}</p>
+          <button class="btn btn-primary btn-sm" onclick="cargarCitasDelDia()">
+            Reintentar
+          </button>
+        </div>
+      `;
+    }
+
+    // Función para ver detalles de la cita
+    function verDetallesCita(id) {
+      const citas = obtenerCitas();
+      const cita = citas.find(c => c.id === id);
+      if (!cita) return;
+
+      const detalles = document.getElementById('detallesCita');
+      const horaFormateada = formatearHora(cita.hora);
+      const fechaCreacion = cita.fechaCreacion ? new Date(cita.fechaCreacion).toLocaleString() : 'No disponible';
+      
+      detalles.innerHTML = `
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <strong>Paciente:</strong><br>${cita.nombre}
+            </div>
+            <div class="mb-3">
+              <strong>Email:</strong><br>${cita.email}
+            </div>
+            <div class="mb-3">
+              <strong>Teléfono:</strong><br>${cita.telefono}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <strong>Edad:</strong><br>${cita.edad || 'N/A'} años
+            </div>
+            <div class="mb-3">
+              <strong>Fecha y Hora:</strong><br>${cita.fecha} ${horaFormateada}
+            </div>
+            <div class="mb-3">
+              <strong>Estado:</strong><br>
+              <span class="badge bg-${obtenerEstadoCita(cita.estado).clase}">
+                ${obtenerEstadoCita(cita.estado).texto}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <div class="mb-3">
+              <strong>Síntomas/Motivo:</strong><br>
+              <div class="p-3 bg-light rounded mt-2">
+                ${cita.sintomas || 'No especificado'}
+              </div>
+            </div>
+            <div class="mb-3">
+              <strong>Fecha de Creación:</strong><br>${fechaCreacion}
+            </div>
+            <div class="mb-3">
+              <strong>ID de Cita:</strong><br>#${cita.id}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = new bootstrap.Modal(document.getElementById('verCitaModal'));
+      modal.show();
+    }
+
+    // Función para completar una cita
+    function completarCita(id) {
+      if (confirm('¿Marcar esta cita como completada?')) {
+        if (actualizarCita({ id: id, estado: 'completada' })) {
+          mostrarNotificacion('Cita marcada como completada', 'success');
+          cargarCitasDelDia();
+        } else {
+          mostrarNotificacion('Error al actualizar la cita', 'danger');
+        }
+      }
+    }
+
+    // Función para cancelar una cita
+    function cancelarCita(id) {
+      if (confirm('¿Cancelar esta cita?')) {
+        if (actualizarCita({ id: id, estado: 'cancelada' })) {
+          mostrarNotificacion('Cita cancelada', 'warning');
+          cargarCitasDelDia();
+        } else {
+          mostrarNotificacion('Error al cancelar la cita', 'danger');
+        }
+      }
+    }
+
+    // Función para recargar citas
+    function recargarCitas() {
+      cargarCitasDelDia();
+      mostrarNotificacion('Citas actualizadas', 'info');
+    }
+
+    // Inicializar la página
+    document.addEventListener('DOMContentLoaded', function() {
+      // Actualizar fecha y hora
+      actualizarFechaHora();
+      setInterval(actualizarFechaHora, 1000);
+      
+      // Cargar citas
+      cargarCitasDelDia();
+      
+      // Asignar event listeners
+      document.getElementById('btnRecargar').addEventListener('click', recargarCitas);
+    });
+
+    // Hacer funciones globales para los onclick
+    window.verDetallesCita = verDetallesCita;
+    window.completarCita = completarCita;
+    window.cancelarCita = cancelarCita;
+    window.recargarCitas = recargarCitas;
+  </script>
+</body>
+</html>
